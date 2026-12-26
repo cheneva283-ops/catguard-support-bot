@@ -11,7 +11,7 @@ try { store = JSON.parse(fs.readFileSync(DATA, "utf8")); } catch {}
 if (!store.support) store.support = {};
 if (!store.verified) store.verified = {};
 const save = () => { try { fs.writeFileSync(DATA, JSON.stringify(store)); } catch {} };
-const SUPPORT_TTL = 24 * 60 * 60 * 1000;
+const SUPPORT_TTL = 24 * 60 * 60 * 1000; // 转人工会话 24 小时后自动回到自助
 
 function inSupport(userId) {
   const s = store.support[userId];
@@ -32,14 +32,12 @@ async function handleUpdate(token, update) {
   if (!msg || !msg.text || !msg.from) return;
   const chatId = msg.chat.id, user = msg.from, text = msg.text.trim();
   const owner = String(process.env.OWNER_ID || "");
+  // 只在私聊工作，群里不抢话
   if (msg.chat.type && msg.chat.type !== "private") {
     if (/^\/(start|help)/.test(text)) await send(token, chatId, "客服请私聊我喵，直接发问题就行。");
     return;
   }
-  if (text === "/start" || text === "/help") {
-    await send(token, chatId, "你好喵 🐱 我是客服机器人。\n直接发问题，我会尽量回答；解决不了发「转人工」找真人。");
-    return;
-  }
+  // 人机验证：首次私聊答对算术题才继续（主人免验，验证结果按用户ID存）
   if (String(user.id) !== owner && !store.verified[user.id]) {
     const pend = store.verified["pend:" + user.id];
     if (pend && text === String(pend.a)) {
@@ -50,11 +48,16 @@ async function handleUpdate(token, update) {
     store.verified["pend:" + user.id] = { a: a + b, time: Date.now() }; save();
     await send(token, chatId, `先验证一下喵 🧮：${a} + ${b} = ? 直接发答案数字。`); return;
   }
+  if (text === "/start" || text === "/help") {
+    await send(token, chatId, "你好喵 🐱 我是客服机器人。\n直接发问题，我会尽量回答；解决不了发「转人工」找真人。");
+    return;
+  }
   if (text === "结束人工" || text === "返回自助") {
     delete store.support[user.id]; save();
     await send(token, chatId, "好喵 ↩️，已回自助问答，直接发问题就行。");
     return;
   }
+  // 主人回复转人工通知 -> 转告对方（取最后一个 ID，防昵称里塞假 ID）
   if (String(user.id) === owner && msg.reply_to_message) {
     const ids = [...(msg.reply_to_message.text || "").matchAll(/（ID (\d+)）/g)];
     if (ids.length) { await send(token, ids[ids.length - 1][1], `主人回复：${text}`); await send(token, chatId, "已转告喵。"); return; }
@@ -65,6 +68,7 @@ async function handleUpdate(token, update) {
     await send(token, chatId, "已转告主人喵。");
     return;
   }
+  // 不爽/投诉优先于 FAQ：哪怕话里带节点、签到等词，也直接转人工
   if (/不爽|生气|投诉|没用|解决不了|人工|真人|客服/.test(text)) {
     await toHuman(token, chatId, user, owner, text, true); return;
   }
