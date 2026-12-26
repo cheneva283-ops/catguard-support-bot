@@ -61,11 +61,20 @@ async function handleUpdate(token, update) {
     await toHuman(token, chatId, user, owner, text, true); return;
   }
   const faq = [
-    [/怎么用|使用|添加|拉.*群/, "把 @cat_group_guard_bot 拉进群并设为管理员即可喵，菜单点按钮直接用，命令备用。"],
-    [/申诉|解封|禁言/, "首次违规点申诉卡片答题，第二次群主决定，第三次直接踢喵。"],
-    [/广告|骂人|拦截/, "机器人自动删广告/骂人消息并扣猫条，阶梯处罚喵。"],
-    [/签到|猫条|积分/, "群里发 /sign 签到得猫条，/me 看余额喵。"],
-    [/节点|pool|订阅/, "节点池在监测群 https://t.me/pool_filter_watch 喵。"],
+    [/怎么用|使用|添加|拉.*群|指令|命令/, "把 @cat_group_guard_bot 拉进群并设为管理员即可喵，菜单点按钮直接用，命令备用。发 /miao 打开菜单。"],
+    [/申诉|解封|禁言|封禁|踢/, "首次违规点申诉卡片答题，第二次群主决定，第三次直接踢喵。管理员可用 /unban 用户ID 解封，/resetwarns 用户ID 清警告。"],
+    [/广告|骂人|拦截|词库|刷屏/, "机器人自动删广告/骂人消息并扣猫条，阶梯处罚喵：首次警告扣分，负分禁言10分钟，二次禁言1小时，三次踢出封禁。"],
+    [/签到|猫条|积分|排行榜|抽奖/, "群里发 /sign 签到得猫条（连签有奖励），/me 看余额，/rank 排行榜，/draw 抽奖（管理员）喵。"],
+    [/节点|pool|订阅|美国/, "节点池在监测群 https://t.me/pool_filter_watch 喵，/pool 概况 /us 美国节点 /fresh 新鲜度。住宅是估计，不保证真实家宽。"],
+    [/验证|验证码|入群|欢迎|问卷|讨论群/, "新人入群自动欢迎+算术验证喵。讨论群需私聊群管机器人发 /join 答问卷，通过才进；没通过等14天再申请。"],
+    [/关键词|自动回复|笔记/, "管理员 /filter 关键词 回复 设置自动回复，/filters 列表，/note 名字 内容 存笔记，发 #名字 查看喵。"],
+    [/设置|开关|面板/, "管理员发 /settings 打开按钮面板开关功能喵，私聊 /panel 管理自己的群。"],
+    [/收费|免费|价格|多少钱/, "catguard 免费开源喵，仓库 https://github.com/cheneva283-ops/catguard-bot ，MIT 许可。"],
+    [/部署|自己搭|源码|仓库|github/i, "源码在 https://github.com/cheneva283-ops/catguard-bot 喵，支持 FadeHost/Netlify 等多平台，README 有步骤。"],
+    [/匿名|群主|隐藏/, "匿名管理员也能识别喵，签到不会记到群身份上。"],
+    [/警告|处罚|扣/, "发 /mywarns 看自己的警告和处罚记录喵，私聊发能看所有群的。"],
+    [/你好|hi|hello/i, "你好喵，直接发问题就行，解决不了发「转人工」。"],
+    [/谢谢|感谢/, "不客气喵。"],
   ];
   for (const [re, ans] of faq) if (re.test(text)) { await send(token, chatId, ans); return; }
   await send(token, chatId, "收到喵。常见问题直接问我，解决不了发「转人工」。");
