@@ -73,8 +73,8 @@ async function handleUpdate(token, update) {
     await toHuman(token, chatId, user, owner, text, true); return;
   }
   const faq = [
-    [/怎么用|使用|添加|拉.*群|指令|命令/, "把 @cat_group_guard_bot 拉进群并设为管理员即可喵，菜单点按钮直接用，命令备用。发 /miao 打开菜单。"],
     [/申诉|解封|禁言|封禁|踢/, "首次违规点申诉卡片答题，第二次群主决定，第三次直接踢喵。管理员可用 /unban 用户ID 解封，/resetwarns 用户ID 清警告。"],
+    [/怎么用|添加|拉.*群|指令|命令/, "把 @cat_group_guard_bot 拉进群并设为管理员即可喵，菜单点按钮直接用，命令备用。发 /miao 打开菜单。"],
     [/广告|骂人|拦截|词库|刷屏/, "机器人自动删广告/骂人消息并扣猫条，阶梯处罚喵：首次警告扣分，负分禁言10分钟，二次禁言1小时，三次踢出封禁。"],
     [/签到|猫条|积分|排行榜|抽奖/, "群里发 /sign 签到得猫条（连签有奖励），/me 看余额，/rank 排行榜，/draw 抽奖（管理员）喵。"],
     [/节点|pool|订阅|美国/, "节点池在监测群 https://t.me/pool_filter_watch 喵，/pool 概况 /us 美国节点 /fresh 新鲜度。住宅是估计，不保证真实家宽。"],
